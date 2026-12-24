@@ -1744,7 +1744,7 @@ async function image9(name){
   try{
    img.src=round&&url.startsWith('data:')===false?url+'?attempt='+round+'&t='+Date.now():url
    const limit=new Promise((_,reject)=>{
-    timer=setTimeout(()=>reject(new Error('Image timeout')), [14000,24000,45000][round])
+    timer=setTimeout(()=>reject(new Error('Image timeout')), [75000,100000,125000][round])
    })
    await Promise.race([img.decode(),limit])
    if(img.naturalWidth>0){
@@ -1779,7 +1779,7 @@ async function start9(){
    bar9.value=++loaded/total9
   }
  }
- await Promise.all(Array.from({length:4},loadNext))
+ await Promise.all(Array.from({length:6},loadNext))
  if(missing.length){
   preload.push(...missing)
   retry9.hidden=false
