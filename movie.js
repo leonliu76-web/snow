@@ -1737,16 +1737,53 @@ function drawCover(){if(play.hidden)display(0)}
 const preload=['sled','stage','glide',...Object.keys(grids).filter(n=>!['sled','stage','glide'].includes(n))]
 const bar9=$('#load'),retry9=$('#retry'),total9=preload.length
 let loaded=0,finished9=false
+// The car may have a slow radio link. A large image which is still
+// transferring should never be restarted because of its total duration.
+let lastBytes=0
+const partial=new Map()
+function updateProgress(){
+ let complete=loaded
+ for(const n of partial.values())complete+=n
+ bar9.value=Math.min(1,complete/total9)
+}
+function getSheet(url,name){
+ return new Promise((resolve,reject)=>{
+  const req=new XMLHttpRequest()
+  req.open('GET',url)
+  req.responseType='blob'
+  let timer
+  const watch=()=>{
+   const remaining=75000-(performance.now()-lastBytes)
+   if(remaining<=0)req.abort()
+   else timer=setTimeout(watch,remaining+5)
+  }
+  lastBytes=performance.now()
+  req.onprogress=e=>{
+   lastBytes=performance.now()
+   if(e.lengthComputable&&e.total>0){
+    partial.set(name,.985*e.loaded/e.total)
+    updateProgress()
+   }
+  }
+  req.onloadend=()=>{
+   clearTimeout(timer)
+   if(req.status===200 && req.response?.size)resolve(req.response)
+   else reject(new Error('Sheet unavailable'))
+  }
+  req.send()
+  timer=setTimeout(watch,75000)
+ })
+}
 async function image9(name){
  const url=name+'.webp'
  for(let round=0;round<3;round++){
-  let timer,img=new Image()
+  let tempURL,img=new Image()
   try{
-   img.src=round&&url.startsWith('data:')===false?url+'?attempt='+round+'&t='+Date.now():url
-   const limit=new Promise((_,reject)=>{
-    timer=setTimeout(()=>reject(new Error('Image timeout')), [75000,100000,125000][round])
-   })
-   await Promise.race([img.decode(),limit])
+   const src=round?url+'?attempt='+round+'&t='+Date.now():url
+   const blob=await getSheet(src,name)
+   tempURL=URL.createObjectURL(blob)
+   img.src=tempURL
+   await img.decode()
    if(img.naturalWidth>0){
     // Keep decoded pixels ready for abrupt scene changes. A detached image
     // element alone may be evicted before its first draw.
@@ -1762,7 +1799,10 @@ async function image9(name){
   }catch{
    img.removeAttribute('src')
    if(round<2)await new Promise(done=>setTimeout(done,round?1300:340))
-  }finally{clearTimeout(timer)}
+  }finally{
+   if(tempURL)URL.revokeObjectURL(tempURL)
+   partial.delete(name)
+  }
  }
  return null
 }
@@ -1776,7 +1816,8 @@ async function start9(){
    if(!img){missing.push(name);continue}
    sprites[name]=img
    if(name==='sled')drawCover()
-   bar9.value=++loaded/total9
+   loaded++
+   updateProgress()
   }
  }
  await Promise.all(Array.from({length:6},loadNext))
