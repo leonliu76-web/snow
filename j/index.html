@@ -1,42 +1,83 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><link rel="license" href="credits.txt"><title>奶茶与抱抱的圣诞夜 · 原曲增强版</title>
+<!doctype html>
+<html lang="zh-CN" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<link rel="license" href="credits.txt">
+<title>播放</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07141e;color:#fff9de;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
-canvas{display:block;width:100vw;height:100vh}
-button{color:inherit;cursor:pointer;touch-action:manipulation;border:0}
-#play{position:absolute;left:50%;transform:translate(-50%,-50%);padding:0 1.18em;height:clamp(36px,5vh,46px);border-radius:2em;border:1px solid #e7bd7c;background:linear-gradient(165deg,#872337f5,#581324fa);box-shadow:0 3px 12px #21091845;color:#fff4d5;font:500 clamp(15px,2vh,19px) 'PingFang SC',sans-serif;letter-spacing:.07em;white-space:nowrap}
-#play:before{content:'';position:absolute;inset:-10px -14px}
-#play:active{filter:brightness(1.2)}
-#play svg{width:.89em;height:.89em;margin-right:.52em;vertical-align:-.08em}
-#music{position:absolute;right:3%;top:5%;background:#09172d88;border:1px solid #ffe2aa88;width:46px;height:46px;border-radius:100%;font-size:23px}
-#message{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 min(7.7vh,7.8vw) 'Songti SC','STSong',serif;letter-spacing:.09em;text-shadow:0 2px 8px #160c0c,0 0 20px #ffbc6355;animation:rise .8s ease-out}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+:fullscreen,::backdrop{background:#000}
+[hidden]{display:none!important}
+canvas{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);touch-action:manipulation}
+#bleed{width:112%;height:112%;filter:blur(23px) brightness(.66)}
+#play{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;
+ display:flex;align-items:center;justify-content:center;gap:.58em;
+ height:clamp(44px,5.4vh,53px);padding:0 1.34em;
+ color:#fff3d9;background:linear-gradient(165deg,#932c37,#61131f 90%);
+ border:1px solid #deb378;border-radius:999px;
+ box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 4px #31051350;
+ font:500 clamp(16px,2.04vh,20px)/1 "PingFang SC","Microsoft YaHei",sans-serif;
+ letter-spacing:.065em;white-space:nowrap;touch-action:manipulation;cursor:pointer
+}
+#play::before{content:"";position:absolute;inset:-10px -16px}
+#play:active{filter:brightness(1.18)}
+#play:focus-visible{outline:2px solid #ffe6b7;outline-offset:5px}
+#play svg{width:.87em;height:.87em;color:#ffe2a8;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+#play[data-ready] .start{fill:currentColor}
+#play[data-gift]{top:clamp(50%,92%,calc(100% - 34px - env(safe-area-inset-bottom,0px)));height:clamp(42px,5vh,46px);padding:0 1.18em;font-size:clamp(15px,2vh,19px)}
+#play[aria-busy=true]{cursor:wait}
+#play[aria-busy=true] svg{opacity:.7}
+#message{position:absolute;top:9.5%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#fff9de;font:600 min(7.7vh,7.8vw) "Songti SC","SimSun",serif;letter-spacing:.09em;text-shadow:0 2px 8px #160c0c,0 0 20px #ffbc6355;animation:rise .8s ease-out}
 @keyframes rise{from{opacity:0;transform:translate(-50%,12px)}}
-#notice{position:absolute;right:4%;top:16%;background:#15212dee;padding:.7em;border-radius:9px}
-#retry{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#67192c;border:1px solid #dbbd8e;border-radius:25px;padding:10px 20px;font-size:16px;white-space:nowrap}
-#prep{position:absolute;bottom:2.4vh;left:0;right:0;pointer-events:none;text-align:center;font:400 clamp(12px,1.85vh,17px) 'PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:.08em;color:#f9ecd2;text-shadow:0 1px 4px #140c17,0 1px 16px #140c17}
-#play{min-height:42px} #retry{bottom:21%} #play:before{inset:-9px -18px}
 </style>
-<canvas></canvas><progress id="load" value="0" max="1" aria-label="加载影片" style="position:absolute;bottom:8%;left:40%;width:20%;height:5px;accent-color:#efc076"></progress><button id="play" hidden><svg viewBox="0 0 20 20"><path fill="#ffe4ae" d="M4 2Q4 0 6 2L18 9Q20 10 18 11L6 18Q4 20 4 18Z"/></svg>开始播放</button>
-<button id="retry" hidden>网络不稳定，点此继续加载</button><button id="music" hidden aria-label="选择本地配乐" title="选择本地配乐">♫</button>
-<input id="file" hidden type="file" accept="audio/*,video/mp4">
-<div id="notice" hidden></div><div id="message" hidden>圣诞快乐 ❤️</div>
-<div id="prep">准备中</div><audio preload="none"></audio>
+</head>
+<body>
+<canvas id="scene" hidden aria-hidden="true"></canvas>
+<button id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="start" d="M4 3Q4 1 6 2L17 9Q19 10 17 11L6 18Q4 19 4 17Z"/></svg><span>开始播放</span></button>
+<div id="message" hidden>圣诞快乐 ❤️</div>
 <script>
 'use strict'
-const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d',{alpha:false}),play=$('#play'),music=$('#music'),file=$('#file'),msg=$('#message'),audio=$('audio'),notice=$('#notice')
+const $=s=>document.querySelector(s),canvas=$('#scene'),ctx=canvas.getContext('2d',{alpha:false})
+const play=$('#play'),msg=$('#message')
+let state='cover',requested9=false,booted9=false,soundContext9
+function requestScreen9(){
+ if(document.fullscreenElement||document.webkitFullscreenElement)return
+ const root=document.documentElement
+ const standard=root.requestFullscreen
+ const legacy=root.webkitRequestFullscreen||root.webkitRequestFullScreen
+ function fallback(){
+  try{if(legacy)legacy.call(root)?.catch?.(()=>{})}catch{}
+ }
+ if(!standard){fallback();return}
+ try{Promise.resolve(standard.call(root,{navigationUI:'hide'})).catch(fallback)}
+ catch{try{Promise.resolve(standard.call(root)).catch(fallback)}catch{fallback()}}
+}
+// Install before the rest of the player downloads, so the first tap counts.
+play.onclick=()=>{
+ if(requested9)return
+ requested9=true
+ try{
+  const Engine=window.AudioContext||window.webkitAudioContext
+  if(Engine&&!soundContext9)soundContext9=new Engine()
+  if(soundContext9)soundContext9.resume().catch(()=>{})
+ }catch{}
+ if(state==='cover')requestScreen9()
+ if(booted9)acceptTap9()
+ else{play.setAttribute('aria-busy','true');play.querySelector('span').textContent='正在准备'}
+}
+</script>
+<script>
 const {PI,sin,cos,min,max,floor,abs}=Math, lerp=(x,y,a)=>x+(y-x)*a
 function smooth(x){x=min(1,max(0,x));return x*x*(3-2*x)}
-let ox,oy,w,h
-function size(){
- const budget=/Tesla/i.test(navigator.userAgent)?1920:3200
- const scale=min(devicePixelRatio,budget/innerWidth,(budget*.625)/innerHeight)
- const W=canvas.width=Math.round(innerWidth*scale), H=canvas.height=Math.round(innerHeight*scale)
- w=min(W,H*16/9);h=w*9/16;ox=(W-w)/2;oy=(H-h)/2
- msg.style.top=(oy+h*.108)*100/H+'%'
- play.style.top=(oy+h*(play.dataset.gift ? .92 : .883))*100/H+'%'
- ctx.imageSmoothingQuality='high'
-}
-size();window.addEventListener('resize',size)
 const sprites={},grids={"stage": 1, "twirl": 1, "curtsy": 1, "craft8": 1, "inspect": 1, "dancers": 1, "table": 1, "craft3": 1, "pilot": 1, "deer": 1, "boogie": 1, "craft1": 1, "jeweler": 1, "point3": 1, "glide": 1, "sled": 1, "b90": 1, "embrace10": 1, "lake9": 1, "straight9": 1, "g9Room": 1, "s9body": 1, "b91": 1, "catsSit9": 1, "g9Paws": 1, "g9Girl": 1, "d9Bao": 1, "p9base": 1, "noSpecs9": 1, "sleep9": 1, "hall9": 1, "g9GirlMotion": 1, "d9Tea": 1, "tug9": 1, "blanket9": 1, "g9Cats": 1, "g9CatsMotion": 1, "bed9": 1, "frames9": 1, "s9legs": 1, "roll9": 1, "l9Bounds": 1}
 function draw(name,index=0,z=1,fx=.5,fy=.5,alpha=1){
  const pic=sprites[name],n=grids[name],pw=pic.width/n,ph=pic.height/n
@@ -137,7 +178,7 @@ function intro(t){
   }
   ctx.restore()
   fade(.85*smooth(1-Math.abs(t-3.47)/.23),'#fffaf1')
-  
+
  }
  flakes(t,145-127*q)
  fade(1-ramp(0,.38),'#071521')
@@ -835,7 +876,7 @@ function door9(t){
   const [cx,cy,scale]=lane(t,k)
   const cycle=((u-.11)/.39+4)%1
   const airborne=sin(PI*cycle)**2*(1-smooth((u-.90)/.16))
-  
+
   const leap=max(0,min(1,(u-1.18)/.63))
   const elevation=(2*leap-leap*leap)*(k?154:168)
   const X=cx+7*scale*sin(2*PI*cycle)*(1-lift)+leap*(k?12:29)
@@ -1577,7 +1618,7 @@ function shot9(t){
  if(t<3.9){intro(t);return}
  if(t<14.5){
   performanceCats(t-3.9)
-  
+
  }
  if(t>=13.6&&t<18.7)flight(t-13.6)
  if(t<18.7)return
@@ -1668,8 +1709,8 @@ function endCard(t){
   const wave=nudge*sin(p*9.6)
   const pulse=.5+.5*cos(2.2*t+k)
   const x=k?1119:173,y=k?150:90
-  const X=lerp(k?935:339,x,a)+d*((k?57:83)*h+13*wave+2*pulse)
-  const Y=lerp(557,y,a)+h*35+(5*pulse-9*nudge)*a
+  const X=lerp(k?935:339,x-d*handInset9,a)+d*((k?57:83)*h+13*wave+2*pulse)
+  const Y=lerp(557,y+handDrop9,a)+h*35+(5*pulse-9*nudge)*a
   const {layer,offset,root,veil,left}=limbs[k]
   // Only the lift crosses the quilt. Skip the extra pass during the loop.
   const g=a<1?limbs[k].g:ctx
@@ -1705,272 +1746,6 @@ function endCard(t){
  flakes(t,6)
 }
 
-let state='cover',origin=0,pausedAt=null,trackURL
-function display(t){
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#07141e';ctx.fillRect(0,0,canvas.width,canvas.height)
- ctx.setTransform(w/1280,0,0,h/720,ox,oy)
- ctx.save();ctx.beginPath();ctx.rect(0,0,1280,720);ctx.clip()
- if(state==='cover'||state==='waiting'){draw('sled');flakes(t%100,8)}
- else if(state==='end')reveal(t)
- else if(state==='gift'){hold9();shine(634,516,12+9*sin(4*t))}
- else {film(t);lens(t)}
- if(state==='cover'||state==='gift'){
- let wash=ctx.createLinearGradient(0,state==='gift'?548:438,0,720)
- wash.addColorStop(0,'#040e1a00');wash.addColorStop(1,state==='gift'?'#18071491':'#050b1ac9')
- ctx.fillStyle=wash;ctx.fillRect(0,438,1280,282)
- }
- ctx.restore()
-}
-function tick(now){
- if(document.hidden){requestAnimationFrame(tick);return}
- let t=max(0,(now-origin)/1000)
- if(state==='playing'){
- if(!silentClock&&!trackURL&&!audio.ended&&!audio.error)t=audio.currentTime
- if(shouldWait(now,t)){requestAnimationFrame(tick);return}
- 
- release9(t)
- if(t>=50){
- audio.pause();remember9();state='gift';play.dataset.gift='1';play.style.top=(oy+h*.92)*100/canvas.height+'%';for(const key of Object.keys(sprites))if(!['point3','lake9','p9base'].includes(key))dropSprite9(key);play.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#ffe8a5" stroke-width="1.7"><path d="M3 10h18v12H3zM2 6h20v4H2zM12 6v16M12 6C1 7 6 -5 12 6C18 -5 23 7 12 6"/></svg>开启礼物';play.hidden=false
- }
- }
- display(t);requestAnimationFrame(tick)
-}
-document.addEventListener('visibilitychange',()=>{
- if(pausedForData||(state!=='playing'&&state!=='end'))return
- const sound=state==='end'?fx:audio
- if(document.hidden){pausedAt=performance.now();sound.pause()}
- else if(pausedAt!==null){origin+=performance.now()-pausedAt;pausedAt=null;if(!sound.ended)sound.play().catch(()=>{})}
-})
-play.onclick=()=>{
- prep9.hidden=retry9.hidden=true
- origin=performance.now();play.hidden=music.hidden=notice.hidden=true
- if(state==='cover'){
- state='playing';audio.play().catch(()=>{if(!pausedForData&&!document.hidden){silentClock=true;origin=performance.now()}})
- document.documentElement.requestFullscreen?.().catch(()=>{})
- }else if(state==='gift'){
- state='end';fx.play().catch(()=>{});prepareCats()
- }
-}
-music.onclick=()=>file.click()
-file.onchange=()=>{
- if(!file.files.length)return
- if(trackURL)URL.revokeObjectURL(trackURL)
- trackURL=URL.createObjectURL(file.files[0]);audio.src=trackURL
- notice.hidden=false;notice.textContent='正在读取配乐'
- audio.onloadedmetadata=()=>{notice.textContent='已选择 '+file.files[0].name;setTimeout(()=>notice.hidden=true,2600)}
- audio.onerror=()=>{audio.onerror=audio.onloadedmetadata=null;audio.src=soundFile9('score9.mp3').href;notice.textContent='此文件无法播放，已恢复试听配乐'}
-}
-// Each cue precedes the first frame that reads these sheets. The loaded set
-// intentionally outlives the decoded image, which release9 can discard.
-const cues=[
- [0,'sled stage glide'],
- [3.45,'dancers'],[3.94,'b90'],[4.35,'boogie'],[5,'b91'],[6.05,'twirl'],
- [12.74,'catsSit9'],[12.95,'curtsy'],[13.6,'deer pilot'],
- [18.4,'craft1'],[20.45,'craft3'],[22.5,'table jeweler'],[29.8,'inspect'],[31.3,'craft8'],
- [32.8,'s9legs s9body'],[34.6,'hall9 d9Tea d9Bao'],
- [36.4,'bed9 sleep9 blanket9 l9Bounds'],[37.6,'roll9'],[38,'tug9'],[38.8,'g9Room'],
- [39.5,'straight9'],[39.74,'g9Paws g9Cats g9Girl noSpecs9 frames9'],
- [44.1,'g9GirlMotion'],[44.35,'embrace10'],[45.25,'g9CatsMotion'],
- [49.9,'lake9 point3 p9base']
-].map(([at,keys])=>[at,keys.split(' ')])
-const queue=cues.flatMap(row=>row[1])
-const status9=$('#load'),retry9=$('#retry'),done9=new Set()
-let underway=0,opening=true,running=false,pausedForData=false,heldAt=0,lockedAt=0,silentClock=false
-// Saved only in this browser, under this film's folder. Keep all sound clips
-// in memory as well, so the two cats still work if Wi-Fi disappears mid-show.
-const cacheName9='snow-sound-fae6b1efe4c9',assetRoot9=new URL('../',location.href)
-const sizes9={"b90.webp":1477336,"b91.webp":1207232,"bed9.webp":327730,"blanket9.webp":99566,"boogie.webp":423994,"catsSit9.webp":529488,"craft1.webp":401212,"craft3.webp":414856,"craft8.webp":349434,"curtsy.webp":427468,"d9Bao.webp":558526,"d9Tea.webp":715772,"dancers.webp":641560,"deer.webp":416028,"embrace10.webp":279344,"frames9.webp":263338,"g9Cats.webp":620946,"g9CatsMotion.webp":1278672,"g9Girl.webp":625140,"g9GirlMotion.webp":1353880,"g9Paws.webp":917934,"g9Room.webp":455934,"glide.webp":496920,"hall9.webp":365596,"inspect.webp":414490,"jeweler.webp":551042,"l9Bounds.webp":1353702,"lake9.webp":119430,"mew9.mp3":20942,"noSpecs9.webp":120816,"p9base.webp":342884,"pilot.webp":493424,"pip9.mp3":14672,"point3.webp":258280,"roll9.webp":633712,"s9body.webp":669240,"s9legs.webp":208770,"score9.mp3":1229167,"sky9.mp3":334396,"sled.webp":467740,"sleep9.webp":384940,"stage.webp":505254,"straight9.webp":601448,"table.webp":231534,"tug9.webp":302632,"twirl.webp":417640},bytes9=Object.values(sizes9).reduce((a,b)=>a+b,0)
-const prep9=$('#prep'),parts9=new Map(),saved9=new Set(),bad9=new Set()
-const media9=new Map(),track9='score9.mp3'
-let store9=null,pageSaved9=false,saveFailed9=false
-const sizeOf9=name=>sizes9[name]
-const carTotal9=Object.keys(sizes9).length
-function progress9(){
- if(state!=='cover'){prep9.hidden=true;return}
- let n=0
- for(const x of parts9.values())n+=x
- const percent=Math.min(99,Math.floor(100*n/bytes9))
- const complete=done9.size+media9.size===carTotal9
- if(opening)status9.value=n/bytes9
- if(bad9.size){
-  retry9.hidden=false
-  prep9.textContent='已保留下载进度'
- }else if(!complete)prep9.textContent='准备中  '+percent+'%'
- else if(pageSaved9&&saved9.size===carTotal9)prep9.textContent='已就绪 · 可离线播放'
- else prep9.textContent='已就绪 · 请保留此页面'
-}
-async function enableCar9(){
- if(!window.isSecureContext||!('caches' in window))return
- try{
-  store9=await caches.open(cacheName9)
-  if('serviceWorker' in navigator){
-   navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(async reg=>{
-    if(reg.scope===new URL('./',location.href).href&&await store9.match(reg.scope)){
-     pageSaved9=true;progress9()
-    }
-   }).catch(()=>{})
-  }
- }catch{}
-}
-const audioNames9={'score9.mp3':'j/main.mp3','sky9.mp3':'j/reveal.mp3'}
-function soundFile9(k){return new URL(audioNames9[k]||k,assetRoot9)}
-function receive9(key,attempt){
- const src=soundFile9(key)
- if(attempt)src.searchParams.set('retry',Date.now())
- return new Promise((resolve,reject)=>{
-  const req=new XMLHttpRequest()
-  req.open('GET',src.href)
-  req.responseType='blob'
-  let timer,lastProgress=0
-  const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>req.abort(),45000)}
-  req.onprogress=e=>{
-   reset()
-   if(performance.now()-lastProgress>180){
-    parts9.set(key,Math.min(sizeOf9(key),e.loaded));lastProgress=performance.now();progress9()
-   }
-  }
-  req.onloadend=()=>{
-   clearTimeout(timer)
-   if(req.status===200&&req.response?.size===sizeOf9(key))resolve(req.response)
-   else reject(new Error('Incomplete transfer'))
-  }
-  req.send();reset()
- })
-}
-async function unpack9(name,blob){
- const handle=URL.createObjectURL(blob)
- if(name.endsWith('.mp3')){
-  const elem=name===track9?audio:name==='sky9.mp3'?fx:catClips[name==='pip9.mp3'?0:1]
-  if(trackURL&&elem===audio)URL.revokeObjectURL(handle)
-  else{elem.preload='auto';elem.src=handle;elem.load()}
-  media9.set(name,true)
-  return
- }
- try{
-  const key=name.slice(0,-5)
-  const im=new Image();im.src=handle;await im.decode()
-  if(!im.naturalWidth)throw new Error('Invalid image')
-  let pic=im
-  if(typeof createImageBitmap==='function'&&im.width*im.height>1350000){
-   try{pic=await createImageBitmap(im)}catch{}
-  }
-  sprites[key]=pic;done9.add(key)
-  if(key==='sled')display(0)
- }finally{URL.revokeObjectURL(handle)}
-}
-async function loadCar9(name){
- const url=soundFile9(name).href
- if(store9){
-  try{
-   let r=await store9.match(url)
-   if(!r && !audioNames9[name]){
-    // Images and both cat calls are unchanged. Reuse the cache of a previous release.
-    const old=await caches.match(url,{cacheName:'snow-model-y-8c3d1ee2cc7c'}) || await caches.match(url,{cacheName:'snow-sound-a1737da4e4fc'})
-    if(old){
-     try{await store9.put(url,old.clone());r=old}catch{}
-    }
-   }
-   if(r){
-    const blob=await r.blob()
-    if(blob.size===sizeOf9(name)){
-     await unpack9(name,blob)
-     parts9.set(name,blob.size);saved9.add(name)
-     return
-    }
-   }
-  }catch{}
- }
- for(let n=0;n<3;n++){
-  try{
-   const blob=await receive9(name,n)
-   await unpack9(name,blob)
-   parts9.set(name,blob.size)
-   if(store9&&!saveFailed9)store9.put(url,new Response(blob)).then(()=>{
-    saved9.add(name);progress9()
-   }).catch(()=>{saveFailed9=true})
-   return
-  }catch{
-   parts9.delete(name)
-   if(n<2)await new Promise(resolve=>setTimeout(resolve,n?1250:350))
-  }
- }
- bad9.add(name)
-}
-function readyThrough(seconds){
- for(const [at,names] of cues){
-  if(at>seconds)return true
-  if(names.some(key=>!done9.has(key)))return false
- }
- return seconds<49.9||media9.size===4
-}
-function runCar9(){
- while(underway<6&&queue.length){
-  const key=queue[0]
-  if(opening&&!['sled.webp','glide.webp','stage.webp',track9].includes(key))break
-  queue.shift()
-  underway++
-  loadCar9(key).then(()=>{
-   underway--
-   if(opening&&readyThrough(0)&&media9.has(track9)){
-    opening=false
-    play.hidden=false;status9.hidden=true
-    if(!running){running=true;requestAnimationFrame(tick)}
-    if(new URLSearchParams(location.search).has('auto')&&!document.hidden){
-     audio.play().then(()=>{
-      if(state!=='cover')return
-      if(document.hidden){audio.pause();audio.currentTime=0;return}
-      origin=performance.now()-audio.currentTime*1000
-      state='playing';play.hidden=prep9.hidden=retry9.hidden=true
-     }).catch(()=>{})
-    }
-   }
-   progress9()
-   runCar9()
-  })
- }
-}
-function retryCar9(){
- if(!bad9.size)return
- queue.unshift(...bad9);bad9.clear()
- retry9.hidden=true;runCar9()
-}
-retry9.onclick=retryCar9
-window.addEventListener('online',retryCar9)
-queueMicrotask(async()=>{
- const assets=queue.map(name=>name+'.webp')
- assets.splice(3,0,track9)
- assets.splice(11,0,'sky9.mp3','mew9.mp3','pip9.mp3')
- queue.splice(0,queue.length,...assets)
- progress9()
- await Promise.race([enableCar9(),new Promise(resolve=>setTimeout(resolve,450))])
- runCar9()
-})
-
-// A stalled shot keeps the last complete canvas frame and freezes music.
-// Advance only when all required drawings through the next cue are ready.
-function shouldWait(now,t){
- if(!pausedForData){
-  if(readyThrough(t+.11))return false
-  heldAt=t;lockedAt=now;pausedForData=true
-  audio.pause()
- }
- if(!readyThrough(heldAt+.58)){
-  if(now-lockedAt>350){
-   status9.hidden=false
-   const needed=cues.filter(([at])=>at<=heldAt+.58).flatMap(row=>row[1])
-   status9.value=needed.filter(n=>done9.has(n)).length/needed.length
-   retry9.hidden=!bad9.size
-  }
-  return true
- }
- if(document.hidden)return true
- pausedForData=false;status9.hidden=retry9.hidden=true;origin=now-heldAt*1000
- if(!silentClock&&!audio.ended)audio.play().catch(()=>{silentClock=true})
- return true
-}
-
-
-const fx=new Audio();fx.preload='none'
 const flares=['#ffb432','#ff385f','#39bdff','#56ffba','#c359ff','#fff4ad'].map(c=>{
  const a=document.createElement('canvas');a.width=a.height=64
  const b=a.getContext('2d'),r=b.createRadialGradient(32,32,0,32,32,32)
@@ -2038,7 +1813,7 @@ const hanabi9=(()=>{
   const viewY=526-461*altitude(t)+241*smooth((t-2.21)/.94)
   const shellPos=(time)=>{
    const u=max(0,min(1,(time-launch)/travel))
-   
+
    return [640-13*sin(PI*u)+sin(u*14)*2.35,viewY+1290*(altitude(t)-altitude(time))]
   }
   if(t>=launch&&a<1.2){
@@ -2172,17 +1947,6 @@ const hanabi9=(()=>{
  }
 })()
 
-const catClips=['pip9.mp3','mew9.mp3'].map(url=>{const clip=new Audio();clip.preload='none';return clip})
-let catAudio,catBuffers=[]
-function prepareCats(){
- try{
- catAudio=new AudioContext()
- catAudio.resume().catch(()=>{})
- catClips.forEach(async (a,i)=>{
- try{catBuffers[i]=await catAudio.decodeAudioData(await (await fetch(a.src)).arrayBuffer())}catch{}
- })
- }catch{}
-}
 let lastLine=-1
 const hints=['快去找找礼物哦','就在车上哦']
 function talk(t){
@@ -2191,11 +1955,7 @@ function talk(t){
  const k=num%2,p=t%5
  if(lastLine!==num){
   lastLine=num
-  if(catBuffers[k]){
-   const source=catAudio.createBufferSource()
-   source.buffer=catBuffers[k];source.connect(catAudio.destination);source.start()
-  }else catClips[k].play().catch(()=>{})
-
+  meow9(k)
  }
  const f=smooth(p/.25)*smooth((5-p)/.28)
  ctx.save();ctx.globalAlpha=f;ctx.translate(k?927:353,604+10*(1-f))
@@ -2206,10 +1966,7 @@ function talk(t){
  ctx.fillStyle='#702031';ctx.font='600 36px "PingFang SC","Microsoft YaHei",sans-serif'
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(hints[k],0,2);ctx.restore()
 }
-let soundDelay=0
 function reveal(t){
- if(t<8.45&&fx.currentTime>0&&!fx.ended)soundDelay=min(.65,max(0,t-fx.currentTime))
- t=max(0,t-soundDelay)
  const a=t-8.32
  if(a<0){
   hanabi9(t)
@@ -2269,4 +2026,366 @@ function dropSprite9(key){
 }
 
 
-</script></html>
+// Each cue precedes the first frame that reads these sheets. The loaded set
+// intentionally outlives the decoded image, which release9 can discard.
+const cues=[
+ [0,'stage glide'],
+ [3.45,'dancers'],[3.94,'b90'],[4.35,'boogie'],[5,'b91'],[6.05,'twirl'],
+ [12.74,'catsSit9'],[12.95,'curtsy'],[13.6,'deer pilot'],
+ [18.4,'craft1'],[20.45,'craft3'],[22.5,'table jeweler'],[29.8,'inspect'],[31.3,'craft8'],
+ [32.8,'s9legs s9body'],[34.6,'hall9 d9Tea d9Bao'],
+ [36.4,'bed9 sleep9 blanket9 l9Bounds'],[37.6,'roll9'],[38,'tug9'],[38.8,'g9Room'],
+ [39.5,'straight9'],[39.74,'g9Paws g9Cats g9Girl noSpecs9 frames9'],
+ [44.1,'g9GirlMotion'],[44.35,'embrace10'],[45.25,'g9CatsMotion'],
+ [49.9,'lake9 point3 p9base']
+].map(([at,keys])=>[at,keys.split(' ')])
+const queue=cues.flatMap(row=>row[1])
+// Keep a complete 16:9 backing canvas, including when resizing a frozen frame.
+// Crop symmetrically in a normal car window. In very narrow or wide windows
+// extend the scene behind the safe frame to keep both cats and captions visible.
+let ox=0,oy=0,w,h,bleed9,edge9,handInset9=0,handDrop9=0
+function size(){
+ const W=document.body.clientWidth||innerWidth,H=document.body.clientHeight||innerHeight
+ if(!W||!H)return
+ const fit=min(max(W/1280,H/720),W/(720*1.37),H*2.02/1280)
+ const dx=Math.ceil(1280*fit),dy=Math.ceil(720*fit)
+ const budget=/Tesla/i.test(navigator.userAgent)?1920:3200
+ // Keep the raised paws clear of both side edges and the top bezel.
+ handInset9=max(0,640*(1-W/dx)-63)
+ handDrop9=max(0,360*(1-H/dy)-1)
+ const width=16*Math.ceil(min(budget,dx*(devicePixelRatio||1))/16)
+ if(w!==width){
+  const hold=pausedForData||paused9
+  const still=hold?document.createElement('canvas'):null
+  if(still){still.width=w;still.height=h;still.getContext('2d').drawImage(canvas,0,0)}
+  w=canvas.width=width
+  h=canvas.height=width*9/16
+  ctx.imageSmoothingQuality='high'
+  if(still)ctx.drawImage(still,0,0,w,h)
+ }
+ canvas.style.width=dx+'px'
+ canvas.style.height=dy+'px'
+ const extend=dx<W||dy<H
+ if(extend&&!bleed9){
+  bleed9=document.createElement('canvas')
+  bleed9.id='bleed';bleed9.width=128;bleed9.height=72
+  bleed9.setAttribute('aria-hidden','true')
+  document.body.insertBefore(bleed9,canvas)
+  edge9=bleed9.getContext('2d',{alpha:false})
+ }
+ if(bleed9)bleed9.hidden=!extend||state==='cover'
+}
+function layout9(){requestAnimationFrame(size)}
+window.addEventListener('resize',layout9)
+window.visualViewport?.addEventListener('resize',layout9)
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,layout9)
+if(window.ResizeObserver)new ResizeObserver(layout9).observe(document.body)
+canvas.addEventListener('click',requestScreen9)
+function display(t){
+ if(state==='cover')return
+ ctx.setTransform(w/1280,0,0,h/720,0,0)
+ ctx.fillStyle='#07141e';ctx.fillRect(0,0,1280,720)
+ ctx.save()
+ if(state==='end')reveal(t)
+ else if(state==='gift'){
+  hold9();shine(634,516,12+9*sin(4*t))
+  const wash=ctx.createLinearGradient(0,548,0,720)
+  wash.addColorStop(0,'#040e1a00');wash.addColorStop(1,'#18071491')
+  ctx.fillStyle=wash;ctx.fillRect(0,548,1280,172)
+ }else{film(t);lens(t)}
+ ctx.restore()
+ if(bleed9&&!bleed9.hidden)edge9.drawImage(canvas,0,0,128,72)
+}
+
+// Use the audio clock for both film cues. Decoding local bytes does not
+// create a visible media player. Old browsers can use a detached Audio.
+const track9='score9.mp3',final9='sky9.mp3',meows9=['pip9.mp3','mew9.mp3']
+const sounds9=[track9,final9,...meows9],media9=new Map(),decoded9=new Map()
+let active9=null,offset9=0,anchor9=0,clock9=false,pausedForData=false,paused9=false
+let starting9=false,running9=false
+function now9(){return clock9?soundContext9.currentTime:performance.now()/1000}
+function elapsed9(){
+ if(!active9)return offset9
+ if(!clock9&&!active9.ended)return active9.currentTime
+ return max(0,offset9+now9()-anchor9)
+}
+function decode9(key){
+ if(decoded9.has(key))return decoded9.get(key)
+ const blob=media9.get(key)
+ const task=(async()=>{
+  if(soundContext9)try{
+   return await soundContext9.decodeAudioData(await blob.arrayBuffer())
+  }catch{}
+  const clip=new Audio()
+  clip.preload='auto';clip.src=URL.createObjectURL(blob)
+  return clip
+ })()
+ decoded9.set(key,task)
+ return task
+}
+function send9(buffer,t){
+ const node=soundContext9.createBufferSource()
+ node.buffer=buffer
+ node.connect(soundContext9.destination)
+ node.onended=()=>node.disconnect()
+ node.start(0,t)
+ return node
+}
+async function meow9(k){
+ const sound=await decode9(meows9[k])
+ if(document.hidden||state!=='end')return
+ if(sound instanceof HTMLMediaElement){
+  sound.currentTime=0;sound.play().catch(()=>{})
+ }else send9(sound,0)
+}
+function pauseSound9(){
+ if(!active9)return
+ offset9=elapsed9()
+ if(clock9)active9.stop()
+ else active9.pause()
+ active9=null
+}
+function busy9(){
+ play.setAttribute('aria-busy','true')
+ play.querySelector('span').textContent='正在准备'
+}
+function retryButton9(text){
+ requested9=false
+ play.removeAttribute('aria-busy')
+ play.querySelector('span').textContent=text
+ play.hidden=false
+}
+function runFrames9(){
+ if(running9)return
+ running9=true
+ requestAnimationFrame(tick)
+}
+async function begin9(next){
+ if(starting9||document.hidden)return
+ starting9=true
+ const key=next==='playing'?track9:final9
+ try{
+  const source=await decode9(key)
+  if(document.hidden)return
+  clock9=!(source instanceof HTMLMediaElement)
+  if(clock9){
+   if(soundContext9.state!=='running'){
+    await Promise.race([soundContext9.resume(),new Promise(r=>setTimeout(r,650))])
+    if(soundContext9.state!=='running')throw Error('Tap to resume audio')
+   }
+   if(document.hidden)return
+   anchor9=now9()
+   active9=send9(source,offset9)
+  }else{
+   source.currentTime=offset9
+   await source.play()
+   anchor9=now9()-(source.currentTime-offset9)
+   active9=source
+  }
+  if(document.hidden){pauseSound9();return}
+  state=next
+  paused9=pausedForData=false
+  play.hidden=true
+  play.removeAttribute('aria-busy')
+  requested9=false
+  size()
+  display(elapsed9());canvas.hidden=false
+  runFrames9()
+ }catch(e){
+  pauseSound9()
+  paused9=true
+  retryButton9(next==='end'?'开启礼物':'继续播放')
+ }finally{starting9=false}
+}
+function acceptsStart9(){
+ return readyThrough(0)&&media9.has(track9)
+}
+function acceptTap9(){
+ if(!loading9)preload9()
+ if(bad9.size)retryCar9()
+ if(state==='cover'){
+  if(acceptsStart9())begin9('playing')
+  else busy9()
+ }else if(state==='gift'){
+  offset9=0;begin9('end')
+ }else if(pausedForData&&!readyThrough(offset9+.58))busy9()
+ else begin9(state)
+}
+function update9(){
+ if(done9.size+media9.size===carTotal9)play.setAttribute('data-ready','')
+ if(state==='cover'&&requested9){
+  if(acceptsStart9())begin9('playing')
+  else if(bad9.size)retryButton9('点击重试')
+ }else if(pausedForData&&!document.hidden){
+  if(readyThrough(offset9+.58))begin9('playing')
+  else if(bad9.size)retryButton9('点击重试')
+ }
+}
+function gift9(){
+ pauseSound9()
+ remember9()
+ state='gift';offset9=0;requested9=false
+ for(const key of Object.keys(sprites))if(!['point3','lake9','p9base'].includes(key))dropSprite9(key)
+ decoded9.delete(track9)
+ for(const key of [final9,...meows9])decode9(key)
+ play.dataset.gift='1'
+ play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v12H3zM2 6h20v4H2zM12 6v16M12 6C1 7 6 -5 12 6C18 -5 23 7 12 6"/></svg><span>开启礼物</span>'
+ play.hidden=false
+}
+function tick(){
+ running9=false
+ if(document.hidden||paused9||pausedForData)return
+ let t=state==='gift'?performance.now()/1000:elapsed9()
+ if(state==='playing'){
+  if(!readyThrough(t+.11)){
+   pauseSound9();pausedForData=true
+   update9();return
+  }
+  release9(t)
+  if(t>=50){gift9();t=0}
+ }
+ display(t)
+ runFrames9()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(active9){pauseSound9();paused9=true}
+  return
+ }
+ if(state==='cover'||pausedForData)update9()
+ else if(state==='gift')runFrames9()
+ else if(paused9)begin9(state)
+})
+
+// Start transfers after document load so they don't hold open page navigation.
+const assetRoot9=new URL('../',location.href),cacheName9='snow-screen-j-2255462081cd'
+const sizes9={"b90.webp":1477336,"b91.webp":1207232,"bed9.webp":327730,"blanket9.webp":99566,"boogie.webp":423994,"catsSit9.webp":529488,"craft1.webp":401212,"craft3.webp":414856,"craft8.webp":349434,"curtsy.webp":427468,"d9Bao.webp":558526,"d9Tea.webp":715772,"dancers.webp":641560,"deer.webp":416028,"embrace10.webp":279344,"frames9.webp":263338,"g9Cats.webp":620946,"g9CatsMotion.webp":1278672,"g9Girl.webp":625140,"g9GirlMotion.webp":1353880,"g9Paws.webp":917934,"g9Room.webp":455934,"glide.webp":496920,"hall9.webp":365596,"inspect.webp":414490,"jeweler.webp":551042,"l9Bounds.webp":1353702,"lake9.webp":119430,"mew9.mp3":20942,"noSpecs9.webp":120816,"p9base.webp":342884,"pilot.webp":493424,"pip9.mp3":14672,"point3.webp":258280,"roll9.webp":633712,"s9body.webp":669240,"s9legs.webp":208770,"score9.mp3":1229167,"sky9.mp3":334396,"sleep9.webp":384940,"stage.webp":505254,"straight9.webp":601448,"table.webp":231534,"tug9.webp":302632,"twirl.webp":417640},aliases9={"score9.mp3":"j/main.mp3","sky9.mp3":"j/reveal.mp3"},packed9={}
+const carTotal9=Object.keys(sizes9).length
+const done9=new Set(),bad9=new Set(),saved9=new Set()
+let store9=null,pageSaved9=false,underway9=0
+async function enableCar9(){
+ if(!cacheName9||!window.isSecureContext||!('caches' in window))return
+ try{
+  store9=await caches.open('snow-film-media-1')
+  if('serviceWorker' in navigator){
+   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+    .then(()=>navigator.serviceWorker.ready)
+    .then(async reg=>{
+     const shell=await caches.open(cacheName9)
+     pageSaved9=reg.scope===new URL('./',location.href).href&&!!await shell.match(reg.scope)
+    }).catch(()=>{})
+  }
+ }catch{}
+}
+function receive9(key,url,attempt){
+ if(packed9[key]){
+  const raw=atob(packed9[key]),bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  const blob=new Blob([bytes],{type:key.endsWith('.mp3')?'audio/mpeg':'image/webp'})
+  return Promise.resolve(blob)
+ }
+ const src=new URL(url)
+ if(attempt)src.searchParams.set('retry',Date.now())
+ return new Promise((resolve,reject)=>{
+  const req=new XMLHttpRequest()
+  req.open('GET',src.href)
+  req.responseType='blob'
+  let timer
+  const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>req.abort(),40000)}
+  req.onprogress=reset
+  req.onloadend=()=>{
+   clearTimeout(timer)
+   if(req.status===200&&req.response?.size===sizes9[key])resolve(req.response)
+   else reject(new Error('Incomplete transfer'))
+  }
+  req.send();reset()
+ })
+}
+async function unpack9(name,blob){
+ if(name.endsWith('.mp3')){
+  media9.set(name,blob)
+  return
+ }
+ const handle=URL.createObjectURL(blob)
+ try{
+  const key=name.slice(0,-5)
+  const im=new Image();im.src=handle;await im.decode()
+  if(!im.naturalWidth)throw new Error('Invalid image')
+  let pic=im
+  if(typeof createImageBitmap==='function'&&im.width*im.height>1350000){
+   try{pic=await createImageBitmap(im)}catch{}
+  }
+  sprites[key]=pic;done9.add(key)
+ }finally{URL.revokeObjectURL(handle)}
+}
+async function loadCar9(name){
+ const url=new URL(aliases9[name]||name,assetRoot9).href
+ if(store9){
+  try{
+   // Previous versions saved assets in a separate cache for each soundtrack.
+   const saved=await store9.match(url)||await caches.match(url)
+   if(saved){
+    const blob=await saved.blob()
+    if(blob.size===sizes9[name]){
+     await unpack9(name,blob);saved9.add(name)
+     return
+    }
+   }
+  }catch{}
+ }
+ for(let n=0;n<3;n++){
+  try{
+   const blob=await receive9(name,url,n)
+   await unpack9(name,blob)
+   if(store9)store9.put(url,new Response(blob)).then(()=>saved9.add(name)).catch(()=>{})
+   return
+  }catch{
+   if(n<2)await new Promise(resolve=>setTimeout(resolve,n?1250:350))
+  }
+ }
+ bad9.add(name)
+}
+function readyThrough(seconds){
+ for(const [at,names] of cues){
+  if(at>seconds)return true
+  if(names.some(key=>!done9.has(key)))return false
+ }
+ return media9.size===sounds9.length
+}
+function runCar9(){
+ while(queue.length&&underway9<(acceptsStart9()?6:3)){
+  const key=queue.shift()
+  underway9++
+  loadCar9(key).finally(()=>{
+   underway9--
+   update9()
+   runCar9()
+  })
+ }
+}
+function retryCar9(){
+ if(!bad9.size)return
+ queue.unshift(...bad9);bad9.clear()
+ runCar9()
+}
+window.addEventListener('online',retryCar9)
+let loading9=false
+async function preload9(){
+ if(loading9)return
+ loading9=true
+ const assets=queue.map(name=>name+'.webp')
+ assets.splice(2,0,track9)
+ assets.splice(10,0,final9,...meows9)
+ queue.splice(0,queue.length,...assets)
+ await Promise.race([enableCar9(),new Promise(resolve=>setTimeout(resolve,450))])
+ runCar9()
+}
+booted9=true
+if(requested9)acceptTap9()
+// In a cover-only preview, defer media until the visitor taps.
+if(location.hash!=='#cover'){
+ if(document.readyState==='complete')preload9()
+ else window.addEventListener('load',()=>setTimeout(preload9,0),{once:true})
+}
+</script>
+</body></html>
